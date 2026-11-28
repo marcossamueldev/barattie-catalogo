@@ -21,7 +21,7 @@ function $(i){return document.getElementById(i)}
 function sa(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
 function rs(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function capa(p){return p.g?CFG.BASE+'fotos/capa/'+p.i+'.jpg':(p.f?CFG.BASE+'fotos/'+p.f+'.jpg':'')}
+function capa(p){return p.g?BASE_REPO+'capas/'+p.i+'.jpg':(p.f?CFG.BASE+'fotos/'+p.f+'.jpg':'')}
 function img(p){var u=capa(p);return u?'<img loading="lazy" decoding="async" src="'+u+'" alt="'+esc(p.n)+'" onerror="this.parentNode.innerHTML=\'<span class=semfoto>sem foto</span>\'">':'<span class="semfoto">sem foto</span>'}
 function imgAntigo(p,cls){return p.f?'<img loading="lazy" decoding="async" src="'+CFG.BASE+'fotos/'+p.f+'.jpg" alt="'+esc(p.n)+'" onerror="this.parentNode.innerHTML=\'<span class=semfoto>sem foto</span>\'">':'<span class="semfoto">sem foto</span>'}
 function zap(p){var t='Olá! Quero este item do catálogo:\n'+p.i+' — '+p.n+'\n'+rs(p.p);
