@@ -9,7 +9,7 @@ var CFG={
   ZAP:'5562984895070',
   POR_PAGINA:24
 };
-var P=[],V=[],dep='',sub='',pag=1,buscando=false;
+var P=[],V=[],dep='',sub='',pag=1,buscando=false,verTodos=false;
 var ARTE={"Casa e Cozinha":"casa-e-cozinha","Áudio e Som":"audio-e-som","Celular e Acessórios":"celular-e-acessorios",
 "Carregadores, Cabos e Energia":"energia","Informática e Redes":"informatica-e-redes","Foto, Vídeo e Games":"foto-video-e-games",
 "Iluminação":"iluminacao","Beleza e Cuidados Pessoais":"beleza","Ferramentas e Construção":"ferramentas-e-construcao",
@@ -40,7 +40,7 @@ function zap(p){var t='Olá! Quero este item do catálogo:\n'+p.i+' — '+p.n+'\
   }catch(e){
     d=await fetch(CAT_JSON).then(function(r){return r.json()});
   }
-  P=d.filter(function(x){return x.f||x.g});
+  P=d.filter(function(x){return (x.f||x.g)&&!x.b});
   for(var i=0;i<P.length;i++){var p=P[i];p.k=i;p._=sa(p.n+' '+p.c+' '+p.s+' '+p.i+' '+p.m)}
   montarCorredores(); aplicar();
 })();
@@ -66,6 +66,7 @@ function montarCorredores(){
 }
 $('deps').onclick=function(e){
   var b=e.target.closest('button'); if(!b)return;
+  verTodos=false;
   if(b.classList.contains('dep')){ dep=b.dataset.d; sub=''; }
   else { dep=b.dataset.d; sub=b.dataset.sub; }
   pintarCorredores(); fecharRail(); aplicar(); window.scrollTo(0,0);
@@ -97,7 +98,7 @@ function aplicar(){
   pag=1; render();
 }
 function render(){
-  if(!dep&&!sub&&!buscando){ return renderHome(); }
+  if(!dep&&!sub&&!buscando&&!verTodos){ return renderHome(); }
   $('grade').className='grade';
   var n=V.length, pp=CFG.POR_PAGINA, tp=Math.max(1,Math.ceil(n/pp));
   if(pag>tp)pag=tp;
@@ -135,6 +136,9 @@ function renderHome(){
        '<img loading="lazy" decoding="async" src="'+CFG.BASE+'fotos/corredores/'+ARTE[d]+'.jpg" alt="">'+
        '<span class="cc"><span class="cn">'+esc(d)+'</span><span class="cq">'+CONTA[d].toLocaleString('pt-BR')+' itens</span></span></button>';
   });
+  h+='<button class="cardc" id="vertodos" type="button" style="align-items:center;justify-content:center;min-height:120px">'+
+     '<span class="cc" style="border-top:0;text-align:center"><span class="cn">Ver todos os produtos</span>'+
+     '<span class="cq">'+P.length.toLocaleString('pt-BR')+' itens no total</span></span></button>';
   $('grade').className='home'; $('grade').innerHTML=h; $('pag').innerHTML='';
 }
 
@@ -143,8 +147,9 @@ $('form').onsubmit=function(e){e.preventDefault();$('q').blur();aplicar()};
 var tmr;$('q').oninput=function(){clearTimeout(tmr);tmr=setTimeout(aplicar,220)};
 $('ordem').onchange=aplicar; $('pmin').onchange=aplicar; $('pmax').onchange=aplicar;
 $('pag').onclick=function(e){var b=e.target.closest('button');if(!b||b.disabled)return;pag=+b.dataset.p;render();window.scrollTo(0,0)};
-$('trilha').onclick=function(e){if(e.target.id==='limpar'){dep='';sub='';$('q').value='';$('pmin').value='';$('pmax').value='';pintarCorredores();aplicar();window.scrollTo(0,0)}};
+$('trilha').onclick=function(e){if(e.target.id==='limpar'){dep='';sub='';verTodos=false;$('q').value='';$('pmin').value='';$('pmax').value='';pintarCorredores();aplicar();window.scrollTo(0,0)}};
 $('grade').onclick=function(e){
+  if(e.target.closest('#vertodos')){ verTodos=true; aplicar(); window.scrollTo(0,0); return; }
   var cc=e.target.closest('.cardc');
   if(cc){ dep=cc.dataset.d; sub=''; pintarCorredores(); aplicar(); window.scrollTo(0,0); return; }
   var c=e.target.closest('.item'); if(!c)return; var p=P[+c.dataset.k];
