@@ -40,7 +40,7 @@ function zap(p){var t='Olá! Quero este item do catálogo:\n'+p.i+' — '+p.n+'\
   }catch(e){
     d=await fetch(CAT_JSON).then(function(r){return r.json()});
   }
-  P=d;
+  P=d.filter(function(x){return x.f||x.g});
   for(var i=0;i<P.length;i++){var p=P[i];p.k=i;p._=sa(p.n+' '+p.c+' '+p.s+' '+p.i+' '+p.m)}
   montarCorredores(); aplicar();
 })();
