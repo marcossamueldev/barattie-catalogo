@@ -192,11 +192,29 @@ function mostrarPainel(){
   $('painel').hidden = false;
   $('sair').hidden = false;
   carregarTudo();
+  iniciarAutoAtualizacao();
 }
 
 function sair(){
+  pararAutoAtualizacao();
   sessionStorage.removeItem('barattie_admin_senha');
   location.reload();
+}
+
+var AUTO_REFRESH_TIMER = null;
+function iniciarAutoAtualizacao(){
+  if(AUTO_REFRESH_TIMER) return;
+  AUTO_REFRESH_TIMER = setInterval(function(){
+    if(document.hidden) return;
+    carregarResumo();
+    carregarPedidos();
+  }, 15000);
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden && SENHA){ carregarResumo(); carregarPedidos(); }
+  });
+}
+function pararAutoAtualizacao(){
+  if(AUTO_REFRESH_TIMER){ clearInterval(AUTO_REFRESH_TIMER); AUTO_REFRESH_TIMER = null; }
 }
 
 async function carregarConfig(){
