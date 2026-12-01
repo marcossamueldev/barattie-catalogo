@@ -201,7 +201,7 @@ function render(){
        '<div class="nome">'+esc(p.n)+'</div><div class="ref">'+p.i+'</div>'+
        '<div class="preco">'+rs(p.p)+'</div>'+
        '<div class="acoes"><button type="button" class="add-carrinho" data-k="'+p.k+'">+ Carrinho</button>'+
-       '<button type="button" class="zap pedido-direto" data-k="'+p.k+'" onclick="event.stopPropagation()">WhatsApp</button></div>'+
+       '<button type="button" class="zap pedido-direto" data-k="'+p.k+'" onclick="event.stopPropagation();abrirPedidoDireto(P['+p.k+'])">WhatsApp</button></div>'+
        '</div></article>';
   });
   $('grade').innerHTML = h || '<div class="vazio">Nada encontrado com esse termo. Tente outra palavra ou escolha um corredor.</div>';
