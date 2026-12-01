@@ -30,7 +30,8 @@ function zap(p){var t='Olá! Quero este item do catálogo:\n'+p.i+' — '+p.n+'\
 /* ---------- carrinho ---------- */
 var CARRINHO=[]; var carrView='lista'; var carrCliente={nome:'',fone:''};
 try{CARRINHO=JSON.parse(localStorage.getItem('barattie_carrinho')||'[]')}catch(e){CARRINHO=[]}
-try{carrCliente=JSON.parse(localStorage.getItem('barattie_cliente')||'{}')||{nome:'',fone:''}}catch(e){carrCliente={nome:'',fone:''}}
+try{carrCliente=JSON.parse(localStorage.getItem('barattie_cliente')||'{}')||{}}catch(e){carrCliente={}}
+carrCliente.nome=carrCliente.nome||''; carrCliente.fone=carrCliente.fone||'';
 function salvarCarrinho(){localStorage.setItem('barattie_carrinho',JSON.stringify(CARRINHO));atualizarBadge()}
 function atualizarBadge(){var n=CARRINHO.reduce(function(s,x){return s+x.qty},0);var b=$('carrinho-badge');if(!b)return;if(n>0){b.hidden=false;b.textContent=n}else{b.hidden=true}}
 function addCarrinho(p){var it=CARRINHO.filter(function(x){return x.i===p.i})[0];
