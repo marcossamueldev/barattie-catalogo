@@ -7,8 +7,13 @@ document.body.innerHTML="\n\n<header class=\"topo\" id=\"topo\"><div class=\"top
 var CFG={
   BASE:'https://qrmfzdttalinjabemvoj.supabase.co/storage/v1/object/public/',
   ZAP:'5562984895070',
-  POR_PAGINA:24
+  POR_PAGINA:24,
+  SUPA_URL:'https://qrmfzdttalinjabemvoj.supabase.co',
+  SUPA_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFybWZ6ZHR0YWxpbmphYmVtdm9qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDM4MjEsImV4cCI6MjExMTM3OTgyMX0.8Kn9c0uhVrhxcbCPRz80xlJFFiIs46AwgbdWFf8qPfM'
 };
+function supaRPC(fn,body){
+  return fetch(CFG.SUPA_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json','apikey':CFG.SUPA_KEY,'Authorization':'Bearer '+CFG.SUPA_KEY},body:JSON.stringify(body)}).catch(function(){})
+}
 var P=[],V=[],dep='',sub='',pag=1,buscando=false,verTodos=false;
 var ARTE={"Casa e Cozinha":"casa-e-cozinha","Áudio e Som":"audio-e-som","Celular e Acessórios":"celular-e-acessorios",
 "Carregadores, Cabos e Energia":"energia","Informática e Redes":"informatica-e-redes","Foto, Vídeo e Games":"foto-video-e-games",
@@ -76,6 +81,7 @@ function enviarPedido(){
   var t='Olá! Meu nome é '+nome+' (whats '+fone+'). Quero fazer este pedido:\n\n';
   CARRINHO.forEach(function(x){t+='• '+x.qty+'x '+x.n+' ('+x.i+') — '+rs(x.p*x.qty)+'\n'});
   t+='\nTotal: '+rs(totalCarrinho());
+  supaRPC('registrar_pedido',{p_nome:nome,p_whatsapp:fone,p_total:totalCarrinho(),p_itens:CARRINHO});
   window.open('https://wa.me/'+CFG.ZAP+'?text='+encodeURIComponent(t),'_blank');
   CARRINHO=[]; salvarCarrinho(); carrView='lista'; fecharCarrinho();
 }
@@ -107,6 +113,7 @@ $('abrir-carrinho').onclick=abrirCarrinho;
   P=d.filter(function(x){return (x.f||x.g)&&!x.b});
   for(var i=0;i<P.length;i++){var p=P[i];p.k=i;p._=sa(p.n+' '+p.c+' '+p.s+' '+p.i+' '+p.m)}
   montarCorredores(); aplicar(); atualizarBadge();
+  supaRPC('registrar_visita',{p_referrer:document.referrer||null,p_pagina:location.pathname+location.search,p_utm:Object.fromEntries(new URLSearchParams(location.search))});
 })();
 
 /* ---------- corredores ---------- */
