@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Barattie — Administração</title>
+<style>
+:root{
+  --ink:#15181d; --ink-2:#5b636e; --paper:#f4f5f7; --surface:#fff; --line:#e2e5ea;
+  --verde:#17443b; --verde-2:#0f332c; --etiqueta:#ffc933; --zap:#1fb356; --erro:#c0392b;
+  --r:4px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Archivo,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;line-height:1.45}
+button,input{font:inherit;color:inherit}
+.topo{position:sticky;top:0;z-index:10;background:var(--verde);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.marca{font-weight:700;font-size:17px;letter-spacing:.1em}
+.topo a,.topo button{color:#fff;text-decoration:none;font-size:13px;border:1px solid rgba(255,255,255,.35);background:transparent;border-radius:var(--r);padding:7px 11px;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+.login{max-width:360px;margin:80px auto;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:24px;text-align:center}
+.login h1{font-size:17px;margin:0 0 16px}
+.login input{width:100%;border:1px solid var(--line);border-radius:var(--r);padding:11px;margin-bottom:10px}
+.login button{width:100%;border:0;background:var(--verde);color:#fff;font-weight:600;padding:11px;border-radius:var(--r);cursor:pointer}
+.erro{color:var(--erro);font-size:13px;margin-top:8px;min-height:16px}
+.secao{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin-bottom:18px;overflow:hidden}
+.secao h2{font-size:14px;margin:0;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--ink-2);letter-spacing:.03em}
+.secao .corpo{padding:16px}
+.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.num{background:#fafbfc;border:1px solid var(--line);border-radius:var(--r);padding:12px;text-align:center}
+.num b{display:block;font-size:22px}
+.num span{font-size:12px;color:var(--ink-2)}
+.config-linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.config-linha input{flex:1;min-width:180px;border:1px solid var(--line);border-radius:var(--r);padding:9px 10px}
+.config-linha button{border:0;background:var(--verde);color:#fff;border-radius:var(--r);padding:9px 14px;cursor:pointer;white-space:nowrap}
+.aviso{font-size:12.5px;color:var(--ink-2);margin-top:6px}
+.pedido{border-bottom:1px solid #f0f2f4;padding:12px 0}
+.pedido:last-child{border-bottom:0}
+.pedido-cab{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.pedido-cab b{font-size:14.5px}
+.pedido-cab small{color:var(--ink-2);font-size:12px}
+.pedido-itens{margin:8px 0;font-size:13.5px;color:var(--ink-2)}
+.pedido-itens div{padding:2px 0}
+.pedido-acoes{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.btn-acao{border:1px solid var(--verde);background:#fff;color:var(--verde);font-size:12.5px;font-weight:600;padding:7px 11px;border-radius:var(--r);cursor:pointer;text-decoration:none;display:inline-block}
+.btn-acao.zap{border-color:var(--zap);color:#fff;background:var(--zap)}
+.busca-produto{display:flex;gap:8px}
+.busca-produto input{flex:1;border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.busca-produto button{border:0;background:var(--verde);color:#fff;border-radius:var(--r);padding:10px 16px;cursor:pointer}
+.resultado-produto{margin-top:12px;border:1px solid var(--line);border-radius:var(--r);padding:12px;display:none}
+.resultado-produto.on{display:block}
+.rp-nome{font-weight:600;margin-bottom:2px}
+.rp-ref{font-size:12px;color:var(--ink-2)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #f0f2f4}
+th{color:var(--ink-2);font-weight:600;font-size:12px}
+.vazio{color:var(--ink-2);font-size:13.5px;padding:8px 0}
+.carregando{color:var(--ink-2);font-size:13.5px}
+</style>
+</head>
+<body>
+
+<div class="topo">
+  <div class="marca">BARATTIE · ADMIN</div>
+  <div>
+    <a href="./" target="_blank">Ver catálogo</a>
+    <button id="sair" type="button" hidden>Sair</button>
+  </div>
+</div>
+
+<div id="login-tela" class="login">
+  <h1>Entrar na administração</h1>
+  <input id="senha" type="password" placeholder="Senha" autocomplete="current-password">
+  <button id="btn-entrar" type="button">Entrar</button>
+  <div class="erro" id="login-erro"></div>
+</div>
+
+<div class="wrap" id="painel" hidden>
+
+  <div class="secao">
+    <h2>Resumo</h2>
+    <div class="corpo resumo" id="resumo">
+      <div class="carregando">Carregando…</div>
+    </div>
+  </div>
+
+  <div class="secao">
+    <h2>Entregador — número de WhatsApp para buscar os itens no fornecedor</h2>
+    <div class="corpo">
+      <div class="config-linha">
+        <input id="zap-entregador" type="text" placeholder="Ex: 5562999999999 (DDI+DDD+número, só números)">
+        <button id="salvar-entregador" type="button">Salvar</button>
+      </div>
+      <div class="aviso">Esse número é usado nos botões "Enviar pro entregador" abaixo, pra ele saber o nome e o código do produto no fornecedor.</div>
+    </div>
+  </div>
+
+  <div class="secao">
+    <h2>Buscar produto avulso (pedido que chegou direto no WhatsApp)</h2>
+    <div class="corpo">
+      <div class="busca-produto">
+        <input id="busca-input" type="text" placeholder="Código (ex: P00018) ou parte do nome">
+        <button id="busca-btn" type="button">Buscar</button>
+      </div>
+      <div class="resultado-produto" id="busca-resultado"></div>
+    </div>
+  </div>
+
+  <div class="secao">
+    <h2>Pedidos recentes (carrinho do site)</h2>
+    <div class="corpo" id="pedidos">
+      <div class="carregando">Carregando…</div>
+    </div>
+  </div>
+
+  <div class="secao">
+    <h2>Clientes</h2>
+    <div class="corpo" id="clientes">
+      <div class="carregando">Carregando…</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var CFG={
+  SUPA_URL:'https://qrmfzdttalinjabemvoj.supabase.co',
+  SUPA_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFybWZ6ZHR0YWxpbmphYmVtdm9qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDM4MjEsImV4cCI6MjExMTM3OTgyMX0.8Kn9c0uhVrhxcbCPRz80xlJFFiIs46AwgbdWFf8qPfM'
+};
+var BASE_REPO = window.__REPO_BASE || 'https://cdn.jsdelivr.net/gh/marcossamueldev/barattie-catalogo@main/';
+var CAT_GZ=BASE_REPO+'catalogo.json.gz', CAT_JSON=BASE_REPO+'catalogo.json';
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function rs(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function sa(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
+
+function supaRPC(fn,body){
+  return fetch(CFG.SUPA_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json','apikey':CFG.SUPA_KEY,'Authorization':'Bearer '+CFG.SUPA_KEY},body:JSON.stringify(body||{})})
+}
+
+var SENHA = sessionStorage.getItem('barattie_admin_senha') || '';
+var CATALOGO = null;
+
+function mensagemEntregador(itens){
+  var zapNum = $('zap-entregador').value.replace(/\D/g,'');
+  var t = 'Pedido pra buscar no fornecedor:\n\n';
+  itens.forEach(function(it){ t += '• '+it.qty+'x '+it.n+' ('+it.i+')\n' });
+  return {zapNum:zapNum, texto:t};
+}
+
+function botaoEntregador(itens){
+  var m = mensagemEntregador(itens);
+  if(!m.zapNum) return '<button type="button" class="btn-acao" onclick="alert(\'Cadastre o número do entregador acima primeiro.\')">Enviar pro entregador</button>';
+  return '<a class="btn-acao zap" target="_blank" rel="noopener" href="https://wa.me/'+m.zapNum+'?text='+encodeURIComponent(m.texto)+'">Enviar pro entregador</a>';
+}
+
+async function carregarCatalogo(){
+  if(CATALOGO) return CATALOGO;
+  try{
+    if(window.DecompressionStream){
+      var r = await fetch(CAT_GZ);
+      CATALOGO = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
+    }else{
+      CATALOGO = await (await fetch(CAT_JSON)).json();
+    }
+  }catch(e){ CATALOGO = await (await fetch(CAT_JSON)).json() }
+  return CATALOGO;
+}
+
+async function fazerLogin(){
+  var s = $('senha').value.trim();
+  if(!s) return;
+  $('btn-entrar').disabled = true;
+  try{
+    var resp = await supaRPC('admin_login',{p_senha:s});
+    var ok = await resp.json();
+    if(ok===true){
+      SENHA = s;
+      sessionStorage.setItem('barattie_admin_senha', s);
+      mostrarPainel();
+    }else{
+      $('login-erro').textContent = 'Senha incorreta.';
+    }
+  }catch(e){
+    $('login-erro').textContent = 'Erro ao conferir a senha. Tente de novo.';
+  }
+  $('btn-entrar').disabled = false;
+}
+
+function mostrarPainel(){
+  $('login-tela').hidden = true;
+  $('painel').hidden = false;
+  $('sair').hidden = false;
+  carregarTudo();
+}
+
+function sair(){
+  sessionStorage.removeItem('barattie_admin_senha');
+  location.reload();
+}
+
+async function carregarConfig(){
+  try{
+    var resp = await supaRPC('admin_get_config',{p_senha:SENHA});
+    var rows = await resp.json();
+    if(Array.isArray(rows) && rows[0]) $('zap-entregador').value = rows[0].valor || '';
+  }catch(e){}
+}
+
+async function salvarEntregador(){
+  var n = $('zap-entregador').value.replace(/\D/g,'');
+  $('zap-entregador').value = n;
+  await supaRPC('admin_set_zap_entregador',{p_senha:SENHA, p_numero:n});
+  renderPedidosCache();
+}
+
+var PEDIDOS_CACHE = [];
+function renderPedidosCache(){
+  if(!PEDIDOS_CACHE.length){ return }
+  renderPedidos(PEDIDOS_CACHE);
+}
+
+async function carregarResumo(){
+  try{
+    var [rv, rp, rc] = await Promise.all([
+      supaRPC('admin_resumo_visitas',{p_senha:SENHA}),
+      supaRPC('admin_listar_pedidos',{p_senha:SENHA, p_limite:1000}),
+      supaRPC('admin_listar_clientes',{p_senha:SENHA, p_limite:1000})
+    ]);
+    var visitas = (await rv.json())[0] || {total:0,hoje:0,ultimos7:0};
+    var pedidos = await rp.json();
+    var clientes = await rc.json();
+    var totalVendido = (pedidos||[]).reduce(function(s,p){return s+Number(p.total||0)},0);
+    $('resumo').innerHTML =
+      '<div class="num"><b>'+(pedidos||[]).length+'</b><span>pedidos (carrinho)</span></div>'+
+      '<div class="num"><b>'+rs(totalVendido)+'</b><span>total vendido</span></div>'+
+      '<div class="num"><b>'+(clientes||[]).length+'</b><span>clientes</span></div>'+
+      '<div class="num"><b>'+visitas.hoje+'</b><span>visitas hoje</span></div>'+
+      '<div class="num"><b>'+visitas.ultimos7+'</b><span>visitas (7 dias)</span></div>'+
+      '<div class="num"><b>'+visitas.total+'</b><span>visitas no total</span></div>';
+  }catch(e){
+    $('resumo').innerHTML = '<div class="vazio">Não deu pra carregar o resumo.</div>';
+  }
+}
+
+function renderPedidos(pedidos){
+  PEDIDOS_CACHE = pedidos;
+  if(!pedidos || !pedidos.length){ $('pedidos').innerHTML = '<div class="vazio">Nenhum pedido pelo carrinho ainda.</div>'; return }
+  var html = '';
+  pedidos.forEach(function(p){
+    var data = new Date(p.criado_em).toLocaleString('pt-BR');
+    var itens = p.itens || [];
+    html += '<div class="pedido">'+
+      '<div class="pedido-cab"><b>'+esc(p.nome_cliente)+'</b><small>'+data+'</small></div>'+
+      '<div class="pedido-cab"><small>WhatsApp: '+esc(p.whatsapp)+'</small><small>Total: '+rs(p.total)+'</small></div>'+
+      '<div class="pedido-itens">'+itens.map(function(it){return '<div>'+it.qty+'x '+esc(it.n)+' ('+esc(it.i)+') — '+rs(it.p*it.qty)+'</div>'}).join('')+'</div>'+
+      '<div class="pedido-acoes">'+
+        '<a class="btn-acao zap" target="_blank" rel="noopener" href="https://wa.me/'+String(p.whatsapp).replace(/\D/g,'')+'">Falar com o cliente</a>'+
+        botaoEntregador(itens)+
+      '</div>'+
+    '</div>';
+  });
+  $('pedidos').innerHTML = html;
+}
+
+async function carregarPedidos(){
+  try{
+    var resp = await supaRPC('admin_listar_pedidos',{p_senha:SENHA, p_limite:150});
+    renderPedidos(await resp.json());
+  }catch(e){
+    $('pedidos').innerHTML = '<div class="vazio">Não deu pra carregar os pedidos.</div>';
+  }
+}
+
+async function carregarClientes(){
+  try{
+    var resp = await supaRPC('admin_listar_clientes',{p_senha:SENHA, p_limite:300});
+    var clientes = await resp.json();
+    if(!clientes || !clientes.length){ $('clientes').innerHTML = '<div class="vazio">Nenhum cliente ainda.</div>'; return }
+    var html = '<table><thead><tr><th>Nome</th><th>WhatsApp</th><th>Pedidos</th><th>Total gasto</th><th>Última compra</th></tr></thead><tbody>';
+    clientes.forEach(function(c){
+      html += '<tr><td>'+esc(c.nome)+'</td><td>'+esc(c.whatsapp)+'</td><td>'+c.total_pedidos+'</td><td>'+rs(c.total_gasto)+'</td><td>'+new Date(c.atualizado_em).toLocaleDateString('pt-BR')+'</td></tr>';
+    });
+    html += '</tbody></table>';
+    $('clientes').innerHTML = html;
+  }catch(e){
+    $('clientes').innerHTML = '<div class="vazio">Não deu pra carregar os clientes.</div>';
+  }
+}
+
+async function buscarProduto(){
+  var q = sa($('busca-input').value.trim());
+  if(!q) return;
+  $('busca-resultado').className = 'resultado-produto on';
+  $('busca-resultado').innerHTML = 'Buscando…';
+  var cat = await carregarCatalogo();
+  var achado = cat.filter(function(p){ return sa(p.i)===q || sa(p.n).indexOf(q)>-1 || sa(p.i).indexOf(q)>-1 }).slice(0,8);
+  if(!achado.length){ $('busca-resultado').innerHTML = '<div class="vazio">Nenhum produto encontrado com "'+esc($('busca-input').value)+'".</div>'; return }
+  $('busca-resultado').innerHTML = achado.map(function(p){
+    var item = {i:p.i, n:p.n, qty:1};
+    return '<div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #f0f2f4">'+
+      '<div class="rp-nome">'+esc(p.n)+'</div>'+
+      '<div class="rp-ref">'+esc(p.i)+' · '+rs(p.p)+' · '+esc(p.c)+'</div>'+
+      '<div class="pedido-acoes" style="margin-top:8px">'+botaoEntregador([item])+'</div>'+
+    '</div>';
+  }).join('');
+}
+
+async function carregarTudo(){
+  await carregarConfig();
+  carregarResumo();
+  carregarPedidos();
+  carregarClientes();
+}
+
+$('btn-entrar').onclick = fazerLogin;
+$('senha').addEventListener('keydown', function(e){ if(e.key==='Enter') fazerLogin() });
+$('sair').onclick = sair;
+$('salvar-entregador').onclick = salvarEntregador;
+$('busca-btn').onclick = buscarProduto;
+$('busca-input').addEventListener('keydown', function(e){ if(e.key==='Enter') buscarProduto() });
+
+if(SENHA){
+  supaRPC('admin_login',{p_senha:SENHA}).then(function(r){return r.json()}).then(function(ok){
+    if(ok===true){ mostrarPainel() } else { sessionStorage.removeItem('barattie_admin_senha') }
+  }).catch(function(){});
+}
+</script>
+</body>
+</html>
